@@ -89,6 +89,15 @@ class Task extends Model
     }
 
     /**
+     * The help-desk request this task was created from, if any -- carries
+     * who asked for it and how to reach them.
+     */
+    public function clientRequest(): HasOne
+    {
+        return $this->hasOne(ClientRequest::class);
+    }
+
+    /**
      * The currently-running time log (if any) -- lets the frontend compute
      * a live elapsed timer for an in-progress task without polling.
      */

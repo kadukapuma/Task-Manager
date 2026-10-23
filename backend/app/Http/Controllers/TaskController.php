@@ -16,6 +16,10 @@ class TaskController extends Controller
     // A CASE expression (not MySQL's FIELD()) so it also runs on sqlite in tests.
     private const PRIORITY_ORDER = "CASE priority WHEN 'Fire' THEN 0 WHEN 'Urgent' THEN 1 WHEN 'Normal' THEN 2 ELSE 3 END";
 
+    // Only the requester/contact fields the task view shows -- not the
+    // client's review status or rejection notes.
+    private const CLIENT_REQUEST = 'clientRequest:id,task_id,requester_name,requester_email,requester_phone,page_url,created_at';
+
     /**
      * Paginated by default (20/page) so the Tasks Management list stays
      * fast as the table grows. Callers that genuinely want everything in
@@ -302,13 +306,13 @@ class TaskController extends Controller
      */
     private function freshTask(Task $task): Task
     {
-        return $task->fresh(['customer', 'assignedStaff', 'reportedBy', 'activeTimeLog', 'attachments'])
+        return $task->fresh(['customer', 'assignedStaff', 'reportedBy', 'activeTimeLog', 'attachments', self::CLIENT_REQUEST])
             ->loadSum('timeLogs as total_logged_secs', 'duration_secs');
     }
 
     private function baseQuery()
     {
-        return Task::with('customer', 'assignedStaff', 'reportedBy', 'activeTimeLog', 'attachments')
+        return Task::with('customer', 'assignedStaff', 'reportedBy', 'activeTimeLog', 'attachments', self::CLIENT_REQUEST)
             ->withSum('timeLogs as total_logged_secs', 'duration_secs');
     }
 
