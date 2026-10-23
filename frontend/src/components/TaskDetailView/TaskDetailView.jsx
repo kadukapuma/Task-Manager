@@ -24,6 +24,46 @@ function StatTile({ icon, label, value }) {
 }
 
 /**
+ * Who raised the task through a client site's help desk, and how to reach
+ * them -- shown only for tasks created from a client request.
+ */
+function ClientRequestInfo({ request }) {
+  const rows = [
+    { icon: 'fa-user', label: 'Requested by', value: request.requester_name },
+    request.requester_email && {
+      icon: 'fa-envelope',
+      label: 'Email',
+      value: <a href={`mailto:${request.requester_email}`}>{request.requester_email}</a>,
+    },
+    request.requester_phone && {
+      icon: 'fa-phone',
+      label: 'Phone',
+      value: <a href={`tel:${request.requester_phone}`}>{request.requester_phone}</a>,
+    },
+    request.page_url && { icon: 'fa-link', label: 'Page', value: request.page_url },
+    { icon: 'fa-calendar', label: 'Received', value: formatDate(request.created_at) },
+  ].filter(Boolean)
+
+  return (
+    <div className="task-detail-client">
+      <span className="task-detail-section-label">
+        <i className="fa-solid fa-headset" aria-hidden="true" /> Client Request #{request.id}
+      </span>
+      <dl className="task-detail-client-grid">
+        {rows.map((row) => (
+          <div key={row.label} className="task-detail-client-row">
+            <dt>
+              <i className={`fa-solid ${row.icon}`} aria-hidden="true" /> {row.label}
+            </dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+/**
  * Full read-only breakdown of a single task -- used both in the mobile
  * detail popup (via MobileCardList) and the desktop "view task" modal, so
  * clicking a task shows the same information (including description) on
@@ -52,6 +92,25 @@ export default function TaskDetailView({ task, onEdit, onDelete, children, colla
         <span className="task-detail-section-label">Description</span>
      <p>{task.description || <span style={{ color: 'var(--text-muted)' }}>No description provided.</span>}</p>
       </div>
+
+      {task.attachments && task.attachments.length > 0 && (
+        <div>
+          <span className="task-detail-section-label">Attachments</span>
+          <div className="attachment-list">
+            {task.attachments.map((a) => (
+              <div key={a.id} className="attachment-item">
+                <i className={`fa-solid ${attachmentIcon(a.mime_type)}`} aria-hidden="true" />
+                <span className="attachment-name" onClick={() => openAttachment(task.id, a)}>
+                  {a.original_name}
+                </span>
+                <span className="attachment-size">{formatFileSize(a.size)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {task.client_request && <ClientRequestInfo request={task.client_request} />}
 
       {task.status === 'Undone' && task.cannot_complete_reason && (
         <div className="task-detail-callout task-detail-callout-danger">
@@ -95,23 +154,6 @@ export default function TaskDetailView({ task, onEdit, onDelete, children, colla
           <StatTile icon="fa-rotate" label="Recurrence" value={task.repeat_frequency} />
         )}
       </div>
-
-      {task.attachments && task.attachments.length > 0 && (
-        <div>
-          <span className="task-detail-section-label">Attachments</span>
-          <div className="attachment-list">
-            {task.attachments.map((a) => (
-              <div key={a.id} className="attachment-item">
-                <i className={`fa-solid ${attachmentIcon(a.mime_type)}`} aria-hidden="true" />
-                <span className="attachment-name" onClick={() => openAttachment(task.id, a)}>
-                  {a.original_name}
-                </span>
-                <span className="attachment-size">{formatFileSize(a.size)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {children}
 
