@@ -15,6 +15,7 @@ import AdminStaffWork from './pages/AdminStaffWork/AdminStaffWork'
 import AdminAssignTasks from './pages/AdminAssignTasks/AdminAssignTasks'
 import AdminDeletedTasks from './pages/AdminDeletedTasks/AdminDeletedTasks'
 import AdminCustomers from './pages/AdminCustomers/AdminCustomers'
+import AdminClientRequests from './pages/AdminClientRequests/AdminClientRequests'
 
 function HomeRedirect() {
   const { user, loading } = useAuth()
@@ -47,6 +48,7 @@ export default function App() {
                 <Route path="staff-work" element={<AdminStaffWork />} />
                 <Route path="assign" element={<AdminAssignTasks />} />
                 <Route path="deleted-tasks" element={<AdminDeletedTasks />} />
+                <Route path="client-requests" element={<AdminClientRequests />} />
                 <Route path="customers" element={<AdminCustomers />} />
                 <Route path="users" element={<UserManagement />} />
                 <Route path="change-password" element={<ChangePassword />} />

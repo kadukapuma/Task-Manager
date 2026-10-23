@@ -160,6 +160,23 @@
   color: var(--shell-active-text);
 }
 
+.sidenav-link {
+  position: relative;
+}
+
+.sidenav-link .sidenav-link-badge {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+}
+
 .sidenav-footer {
   padding: 1rem 1.125rem;
   border-top: 1px solid var(--shell-border);
@@ -298,6 +315,19 @@
 
   .sidenav-container.collapsed .sidenav-link span {
     display: none;
+  }
+
+  /* In the icon rail the count shrinks to a dot on the icon. */
+  .sidenav-container.collapsed .sidenav-link .sidenav-link-badge {
+    display: block;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 0;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    font-size: 0;
   }
 
   .sidenav-container.collapsed .sidenav-user-card {
