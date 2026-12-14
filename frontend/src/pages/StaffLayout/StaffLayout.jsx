@@ -5,12 +5,14 @@ import HeaderBar from '../../components/HeaderBar/HeaderBar'
 import './StaffLayout.css'
 
 const links = [
+  { to: '/staff/announcements', label: 'Announcements', icon: 'fa-bullhorn' },
   { to: '/staff', label: 'Staff Dashboard', end: true, icon: 'fa-gauge-high' },
   { to: '/staff/tasks', label: 'My Tasks & Queue', icon: 'fa-list-check' },
   { to: '/staff/change-password', label: 'Change Password', icon: 'fa-key' },
 ]
 
 const titleMap = {
+  '/staff/announcements': { title: 'Announcements', subtitle: 'Publish customer updates through Beebo' },
   '/staff': { title: 'Staff Dashboard', subtitle: 'Personal work metrics, logged hours, and task performance' },
   '/staff/tasks': { title: 'Staff Workspace', subtitle: 'Manage your active work and add new tasks for an admin to assign' },
   '/staff/change-password': { title: 'Security Settings', subtitle: 'Update your account password' },

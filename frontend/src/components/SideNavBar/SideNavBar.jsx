@@ -77,6 +77,11 @@ export default function SideNavBar({ links = [], title = 'Management', isOpen = 
             >
               <i className={`fa-solid ${link.icon}`} aria-hidden="true" />
               <span>{link.label}</span>
+              {link.badge > 0 && (
+                <span className="sidenav-link-badge" aria-label={`${link.badge} pending`}>
+                  {link.badge > 99 ? '99+' : link.badge}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

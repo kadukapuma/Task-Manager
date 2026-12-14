@@ -18,6 +18,13 @@ export default function AdminCustomers() {
   const [editingCustomer, setEditingCustomer] = useState(null)
   const [pendingToggleId, setPendingToggleId] = useState(null)
 
+  // Help-desk API key for a client site -- the plain key is only shown once.
+  const [keyCustomer, setKeyCustomer] = useState(null)
+  const [generatedKey, setGeneratedKey] = useState('')
+  const [keyError, setKeyError] = useState('')
+  const [generatingKey, setGeneratingKey] = useState(false)
+  const [copied, setCopied] = useState(false)
+
   function load() {
     setLoading(true)
     setError('')
@@ -51,6 +58,36 @@ export default function AdminCustomers() {
       setError(apiErrorMessage(err, 'Could not update customer status.'))
     } finally {
       setPendingToggleId(null)
+    }
+  }
+
+  function openKeyModal(customer) {
+    setKeyCustomer(customer)
+    setGeneratedKey('')
+    setKeyError('')
+    setCopied(false)
+  }
+
+  async function handleGenerateKey() {
+    setGeneratingKey(true)
+    setKeyError('')
+    try {
+      const { data } = await api.post(`/customers/${keyCustomer.id}/api-key`)
+      setGeneratedKey(data.data.api_key)
+      setCustomers((prev) => prev.map((c) => (c.id === keyCustomer.id ? { ...c, has_api_key: true } : c)))
+    } catch (err) {
+      setKeyError(apiErrorMessage(err, 'Could not generate the API key.'))
+    } finally {
+      setGeneratingKey(false)
+    }
+  }
+
+  async function copyKey() {
+    try {
+      await navigator.clipboard.writeText(generatedKey)
+      setCopied(true)
+    } catch {
+      setCopied(false)
     }
   }
 
@@ -175,6 +212,14 @@ export default function AdminCustomers() {
                         >
                           {c.active !== false ? 'Deactivate' : 'Activate'}
                         </button>
+                        <button
+                          type="button"
+                          className="btn-table-action"
+                          onClick={() => openKeyModal(c)}
+                          title="API key this client's site uses to send help-desk requests"
+                        >
+                          <i className="fa-solid fa-key" aria-hidden="true" /> {c.has_api_key ? 'Help Desk Key ✓' : 'Help Desk Key'}
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -246,6 +291,16 @@ export default function AdminCustomers() {
                     >
                       {c.active !== false ? 'Deactivate' : 'Activate'}
                     </button>
+                    <button
+                      type="button"
+                      className="btn-table-action"
+                      onClick={() => {
+                        close()
+                        openKeyModal(c)
+                      }}
+                    >
+                      <i className="fa-solid fa-key" aria-hidden="true" /> Help Desk Key
+                    </button>
                   </div>
                 </div>
               )}
@@ -267,6 +322,57 @@ export default function AdminCustomers() {
           onSubmit={handleCreate}
           onCancel={() => setShowCreateModal(false)}
         />
+      </Modal>
+
+      {/* Popup Window: Help Desk API Key */}
+      <Modal
+        isOpen={Boolean(keyCustomer)}
+        onClose={() => setKeyCustomer(null)}
+        title={`Help Desk Key: ${keyCustomer?.name || ''}`}
+        subtitle="Put this key in the client site's backend .env so its help desk can send requests here."
+        size="md"
+      >
+        {keyError && (
+          <div className="alert-error">
+            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> {keyError}
+          </div>
+        )}
+        {generatedKey ? (
+          <div className="api-key-result">
+            <code className="api-key-value">{generatedKey}</code>
+            <p className="api-key-hint">Copy it now -- it will not be shown again.</p>
+            <div className="modal-form-actions">
+              <button type="button" className="btn-modal-cancel" onClick={() => setKeyCustomer(null)}>
+                Done
+              </button>
+              <button type="button" className="btn-modal-submit" onClick={copyKey}>
+                <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'}`} aria-hidden="true" /> {copied ? 'Copied' : 'Copy Key'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="api-key-hint">
+              {keyCustomer?.has_api_key
+                ? 'This customer already has a key. Generating a new one stops the old key working immediately.'
+                : 'No key yet. Generate one to connect this client site.'}
+            </p>
+            <div className="modal-form-actions">
+              <button type="button" className="btn-modal-cancel" onClick={() => setKeyCustomer(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={`btn-modal-submit ${keyCustomer?.has_api_key ? 'btn-modal-danger' : ''}`}
+                onClick={handleGenerateKey}
+                disabled={generatingKey}
+              >
+                <i className="fa-solid fa-key" aria-hidden="true" />{' '}
+                {generatingKey ? 'Generating…' : keyCustomer?.has_api_key ? 'Regenerate Key' : 'Generate Key'}
+              </button>
+            </div>
+          </>
+        )}
       </Modal>
 
       {/* Popup Window: Edit Customer Modal */}
