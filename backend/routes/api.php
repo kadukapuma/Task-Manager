@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ClientRequestController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -14,6 +15,7 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 
 // Help-desk requests from client sites, authenticated by the customer's API key.
 Route::prefix('integration')->middleware(['client.key', 'throttle:60,1'])->group(function () {
+    Route::get('/announcements', [AnnouncementController::class, 'feed']);
     Route::get('/meta', [IntegrationRequestController::class, 'meta']);
     Route::get('/requests', [IntegrationRequestController::class, 'index']);
     Route::get('/requests/{id}', [IntegrationRequestController::class, 'show'])->whereNumber('id');
@@ -21,6 +23,8 @@ Route::prefix('integration')->middleware(['client.key', 'throttle:60,1'])->group
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/announcements', [AnnouncementController::class, 'index']);
+    Route::post('/announcements', [AnnouncementController::class, 'store']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
 

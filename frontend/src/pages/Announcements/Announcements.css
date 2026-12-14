@@ -1,0 +1,13 @@
+.announcements-page { display: grid; gap: 1.25rem; max-width: 54rem; }
+.announcements-page fieldset, .announcements-page section {
+  background: var(--bg-surface); color: var(--text-primary); padding: 1.25rem;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); min-width: 0;
+}
+.announcements-page legend, .announcements-page h2 { font-size: 1.1rem; font-weight: 700; }
+.announcements-page label { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.announcements-page :is(input, textarea, select) {
+  font: inherit; padding: .65rem; background: var(--bg-surface-hover); color: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); width: 100%;
+}
+.announcements-page article { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; overflow-wrap: anywhere; }
+.announcements-page article p { white-space: pre-wrap; margin-top: .5rem; }

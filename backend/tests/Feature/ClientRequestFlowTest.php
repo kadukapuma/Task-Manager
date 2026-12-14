@@ -183,6 +183,28 @@ class ClientRequestFlowTest extends TestCase
         ]);
     }
 
+    public function test_admin_and_staff_can_publish_global_and_site_specific_updates(): void
+    {
+        $site = Customer::create(['name' => 'Site A']);
+        $other = Customer::create(['name' => 'Site B']);
+        $siteKey = $site->regenerateApiKey();
+        $otherKey = $other->regenerateApiKey();
+        $payload = ['title' => 'System update', 'message' => 'Reports are available.'];
+        $this->actingAsUser(User::factory()->create(['role' => 'admin']))
+            ->postJson('/api/announcements', $payload + ['audience' => 'all'])->assertCreated();
+        $this->actingAsUser(User::factory()->create(['role' => 'staff']))
+            ->postJson('/api/announcements', $payload + ['audience' => 'site', 'customer_id' => $site->id])->assertCreated();
+        $this->postJson('/api/announcements', $payload + ['audience' => 'site'])->assertUnprocessable();
+        $this->postJson('/api/announcements', $payload)->assertUnprocessable();
+        $this->getJson('/api/announcements')->assertJsonCount(2, 'data')->assertJsonPath('data.0.customer.id', $site->id);
+        $feed = '/api/integration/announcements';
+        $this->withHeader('X-Api-Key', $siteKey)->getJson($feed)->assertJsonCount(2, 'data.items');
+        $this->withHeader('X-Api-Key', $otherKey)->getJson($feed)->assertJsonCount(1, 'data.items');
+        $other->update(['active' => false]);
+        $this->getJson($feed)->assertUnauthorized();
+        $this->withHeader('X-Api-Key', 'invalid')->getJson($feed)->assertUnauthorized();
+    }
+
     private function actingAsUser(User $user): self
     {
         $token = app(\App\Services\JwtService::class)->issueFor($user);

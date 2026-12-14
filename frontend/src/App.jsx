@@ -9,6 +9,7 @@ import AdminDashboard from './components/AdminDashboard/AdminDashboard'
 import StaffDashboard from './components/StaffDashboard/StaffDashboard'
 import StaffLayout from './pages/StaffLayout/StaffLayout'
 import StaffHome from './pages/StaffHome/StaffHome'
+import Announcements from './pages/Announcements/Announcements'
 import AdminLayout from './pages/AdminLayout/AdminLayout'
 import AdminTasks from './pages/AdminTasks/AdminTasks'
 import AdminStaffWork from './pages/AdminStaffWork/AdminStaffWork'
@@ -36,6 +37,7 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route path="/staff" element={<StaffLayout />}>
                 <Route index element={<StaffDashboard />} />
+                <Route path="announcements" element={<Announcements />} />
                 <Route path="tasks" element={<StaffHome />} />
                 <Route path="change-password" element={<ChangePassword />} />
               </Route>
@@ -44,6 +46,7 @@ export default function App() {
             <Route element={<RequireAdmin />}>
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
+                <Route path="announcements" element={<Announcements />} />
                 <Route path="tasks" element={<AdminTasks />} />
                 <Route path="staff-work" element={<AdminStaffWork />} />
                 <Route path="assign" element={<AdminAssignTasks />} />

@@ -6,6 +6,7 @@ import HeaderBar from '../../components/HeaderBar/HeaderBar'
 import './AdminLayout.css'
 
 const links = [
+  { to: '/admin/announcements', label: 'Announcements', icon: 'fa-bullhorn' },
   { to: '/admin', label: 'Dashboard', end: true, icon: 'fa-gauge-high' },
   { to: '/admin/tasks', label: 'Tasks Management', icon: 'fa-list-check' },
   { to: '/admin/staff-work', label: 'Staff Performance', icon: 'fa-people-arrows' },
@@ -18,6 +19,7 @@ const links = [
 ]
 
 const titleMap = {
+  '/admin/announcements': { title: 'Announcements', subtitle: 'Publish customer updates through Beebo' },
   '/admin': { title: 'Executive Overview', subtitle: 'Live activity and operational metrics' },
   '/admin/tasks': { title: 'Tasks Management', subtitle: 'View, filter, create, and assign tasks' },
   '/admin/staff-work': { title: 'Staff Performance', subtitle: 'Tasks done, hours logged, and efficiency by team member -- today, this week, or this month' },
